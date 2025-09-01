@@ -1,0 +1,52 @@
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+
+--================== KONFIGURASI ==================
+
+local targetModel = workspace.Pet:WaitForChild("Fieragon")
+--=================================================
+
+
+local player = Players.LocalPlayer
+
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "DistanceCheckerGui"
+screenGui.ResetOnSpawn = false
+
+local textLabel = Instance.new("TextLabel")
+textLabel.Name = "DistanceLabel"
+textLabel.Parent = screenGui
+
+textLabel.Size = UDim2.new(0.3, 0, 0.05, 0)
+textLabel.Position = UDim2.new(0.35, 0, 0, 0)
+textLabel.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+textLabel.BackgroundTransparency = 0.5
+textLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+textLabel.Font = Enum.Font.SourceSansBold
+textLabel.TextScaled = true
+textLabel.Text = "Menunggu model..."
+
+screenGui.Parent = player:WaitForChild("PlayerGui")
+
+if not targetModel or not targetModel:IsA("Model") then
+	textLabel.Text = "Error: Model target tidak ditemukan!"
+	return
+end
+
+local function updateDistance()
+	local character = player.Character
+
+	if not character or not character.PrimaryPart or not targetModel.PrimaryPart then
+		textLabel.Text = "Menunggu pemain atau model..."
+		return
+	end
+
+	local playerPosition = character.PrimaryPart.Position
+	local modelPosition = targetModel.PrimaryPart.Position
+
+	local distance = (playerPosition - modelPosition).Magnitude
+
+	textLabel.Text = string.format("Jarak ke %s: %.2f stud", targetModel.Name, distance)
+end
+
+RunService.Heartbeat:Connect(updateDistance)
